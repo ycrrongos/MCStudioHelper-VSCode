@@ -1,0 +1,258 @@
+{
+  "name": "mcstudio-helper",
+  "displayName": "MC Studio Helper",
+  "description": "为网易我的世界中国版（Minecraft 中国版）提供组件开发、运行、日志过滤跳转、热重载与断点调试支持的非官方 VS Code 插件（移植自 TartaricAcid/MCStudioHelper）。",
+  "version": "1.0.0",
+  "publisher": "ycrrongos",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ycrrongos/MCStudioHelper-VSCode.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Debuggers",
+    "Other"
+  ],
+  "keywords": [
+    "minecraft",
+    "netease",
+    "mcstudio",
+    "modsdk",
+    "bedrock",
+    "网易我的世界"
+  ],
+  "activationEvents": [
+    "onView:mcstudio-helper.configView",
+    "onCommand:mcstudio-helper.run",
+    "onCommand:mcstudio-helper.debug",
+    "onDebugResolve:mcstudio-helper"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "mcstudio-helper",
+          "title": "MC Studio Helper",
+          "icon": "resources/icon-dark.svg"
+        }
+      ]
+    },
+    "views": {
+      "mcstudio-helper": [
+        {
+          "type": "webview",
+          "id": "mcstudio-helper.configView",
+          "name": "运行与世界配置"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "mcstudio-helper.run",
+        "title": "MC Studio Helper: 运行游戏",
+        "icon": "$(play)"
+      },
+      {
+        "command": "mcstudio-helper.debug",
+        "title": "MC Studio Helper: 运行并附加断点调试",
+        "icon": "$(debug-alt)"
+      },
+      {
+        "command": "mcstudio-helper.stop",
+        "title": "MC Studio Helper: 停止游戏",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "mcstudio-helper.hotReload",
+        "title": "MC Studio Helper: 触发脚本热重载",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "mcstudio-helper.attachDebug",
+        "title": "MC Studio Helper: 附加 Python 断点调试 (127.0.0.1:5678)",
+        "icon": "$(debug-disconnect)"
+      },
+      {
+        "command": "mcstudio-helper.openWorldFolder",
+        "title": "MC Studio Helper: 打开当前存档目录",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "mcstudio-helper.deleteWorldFolder",
+        "title": "MC Studio Helper: 删除当前存档（移至回收站）",
+        "icon": "$(trash)"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "mcstudio-helper",
+        "label": "MC Studio Helper (网易组件开发)",
+        "languages": [
+          "python",
+          "json"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "properties": {
+              "gameExecutablePath": {
+                "type": "string",
+                "description": "网易开发者游戏启动器 (Minecraft.Windows.exe) 路径（留空则使用侧边栏/工作区设置）"
+              },
+              "logLevel": {
+                "type": "string",
+                "enum": [
+                  "NORMAL",
+                  "VERBOSE"
+                ],
+                "default": "NORMAL",
+                "description": "日志过滤等级：NORMAL（默认，仅显示 Python 及引擎报错）或 VERBOSE（全部日志）"
+              },
+              "attachDebugger": {
+                "type": "boolean",
+                "default": true,
+                "description": "启动游戏后自动附加 Python DAP 断点调试 (127.0.0.1:5678)"
+              }
+            }
+          }
+        },
+        "initialConfigurations": [
+          {
+            "type": "mcstudio-helper",
+            "request": "launch",
+            "name": "运行网易我的世界开发包",
+            "logLevel": "NORMAL",
+            "attachDebugger": true
+          }
+        ]
+      }
+    ],
+    "configuration": {
+      "title": "MC Studio Helper",
+      "properties": {
+        "mcstudioHelper.gameExecutablePath": {
+          "type": "string",
+          "default": "",
+          "description": "网易开发者游戏启动器 (Minecraft.Windows.exe) 所在路径"
+        },
+        "mcstudioHelper.logLevel": {
+          "type": "string",
+          "enum": [
+            "NORMAL",
+            "VERBOSE"
+          ],
+          "enumDescriptions": [
+            "默认（仅显示 Python 日志与引擎错误）",
+            "全部（显示全部系统与 Python 日志）"
+          ],
+          "default": "NORMAL",
+          "description": "控制终端输出日志的详细程度"
+        },
+        "mcstudioHelper.includedModDirs": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "与当前运行的游戏实例一同加载的额外组件目录列表"
+        },
+        "mcstudioHelper.worldFolderName": {
+          "type": "string",
+          "default": "",
+          "description": "世界存档文件夹名称（UUID，留空时自动生成）"
+        },
+        "mcstudioHelper.worldSeed": {
+          "type": "string",
+          "default": "",
+          "description": "世界种子（64位整数字符串，留空时自动随机生成）"
+        },
+        "mcstudioHelper.userName": {
+          "type": "string",
+          "default": "DevOps",
+          "description": "测试玩家名称"
+        },
+        "mcstudioHelper.gameMode": {
+          "type": "string",
+          "enum": [
+            "SURVIVAL",
+            "CREATIVE"
+          ],
+          "enumDescriptions": [
+            "生存模式",
+            "创造模式"
+          ],
+          "default": "CREATIVE",
+          "description": "世界游戏模式"
+        },
+        "mcstudioHelper.levelType": {
+          "type": "string",
+          "enum": [
+            "DEFAULT",
+            "FLAT"
+          ],
+          "enumDescriptions": [
+            "默认",
+            "超平坦"
+          ],
+          "default": "DEFAULT",
+          "description": "世界生成类型"
+        },
+        "mcstudioHelper.enableCheats": {
+          "type": "boolean",
+          "default": true,
+          "description": "启用作弊"
+        },
+        "mcstudioHelper.keepInventory": {
+          "type": "boolean",
+          "default": false,
+          "description": "死亡不掉落"
+        },
+        "mcstudioHelper.doDaylightCycle": {
+          "type": "boolean",
+          "default": true,
+          "description": "昼夜循环"
+        },
+        "mcstudioHelper.doWeatherCycle": {
+          "type": "boolean",
+          "default": true,
+          "description": "天气变化"
+        },
+        "mcstudioHelper.debugPort": {
+          "type": "number",
+          "default": 5678,
+          "description": "断点调试 DAP 端口（默认 5678，需启动器版本 >= 3.7.0.222545）"
+        },
+        "mcstudioHelper.reloadKey": {
+          "type": "number",
+          "default": 82,
+          "description": "游戏内脚本热重载快捷键键码（默认 82 = R 键）"
+        },
+        "mcstudioHelper.reloadWorldKey": {
+          "type": "number",
+          "default": 96,
+          "description": "游戏内重载世界快捷键键码（默认 96 = 小键盘 0 键）"
+        },
+        "mcstudioHelper.reloadKeyGlobal": {
+          "type": "boolean",
+          "default": false,
+          "description": "是否在全体 UI 界面都触发热重载快捷键（默认 false 仅 HUD 界面）"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.1",
+    "typescript": "^5.6.3"
+  }
+}
